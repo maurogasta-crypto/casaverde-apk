@@ -2,17 +2,25 @@ plugins {
     id 'com.android.application'
 }
 
+// Lo propio de cada app vive en app.properties (raíz del repo): nombre, paquete, sitio y alias de la llave.
+def cfg = new Properties()
+rootProject.file('app.properties').withInputStream { cfg.load(it) }
+
 android {
     namespace 'com.maurogasta.casaverde'
     compileSdk 34
 
     defaultConfig {
-        applicationId 'com.maurogasta.casaverde'
+        applicationId cfg.getProperty('paquete')
         minSdk 26
         targetSdk 34
         versionCode((project.findProperty('vCode') ?: '1') as int)
         versionName '1.0'
+        resValue 'string', 'app_name', cfg.getProperty('nombre')
+        buildConfigField 'String', 'HOST', '"' + cfg.getProperty('host') + '"'
+        buildConfigField 'String', 'INICIO', '"' + cfg.getProperty('inicio') + '"'
     }
+    buildFeatures { buildConfig true }
 
     def firmaArchivo = System.getenv('FIRMA_ARCHIVO')
     if (firmaArchivo) {
@@ -20,7 +28,7 @@ android {
             propia {
                 storeFile file(firmaArchivo)
                 storePassword System.getenv('FIRMA_STORE_PASS')
-                keyAlias 'casaverde'
+                keyAlias cfg.getProperty('alias')
                 keyPassword System.getenv('FIRMA_KEY_PASS')
             }
         }

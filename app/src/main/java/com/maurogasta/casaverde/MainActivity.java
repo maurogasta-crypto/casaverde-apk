@@ -19,13 +19,13 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 
 /**
- * Casa Verde: el panel interno dentro de un WebView. Abre la página PUBLICADA, así cada cambio llega sin reinstalar la APK.
+ * Una app de este ecosistema (Casa Verde, BandoMaps…): el sitio dentro de un WebView. Abre la página PUBLICADA, así cada cambio llega sin reinstalar la APK.
  * Sólo cambia la parte de Android (permisos, avisos) cuando hay que instalar una APK nueva.
  * No se muestra sobre el bloqueo: el panel tiene datos de clientes y plata.
  */
 public class MainActivity extends Activity {
-    private static final String HOST = "casaverdecanas.com.br";
-    private static final String BASE = "https://" + HOST + "/interno/";
+    private static final String HOST = BuildConfig.HOST;       // de app.properties
+    private static final String BASE = BuildConfig.INICIO;      // de app.properties (termina en /)
     private static final int ARCHIVO = 7;
     private WebView web;
     private ValueCallback<Uri[]> alElegir;

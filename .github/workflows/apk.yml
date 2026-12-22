@@ -1,6 +1,6 @@
 name: APK de Casa Verde
 
-# Arma la APK del panel de Casa Verde (un WebView que abre la página publicada, con avisos locales) y la deja en el release «ultimo».
+# Arma la APK de un sitio del ecosistema (un WebView que abre la página publicada, con avisos locales); lo propio de cada app está en app.properties y la deja en el release «ultimo».
 # La firma SIEMPRE con la llave de Casa Verde, que vive en los secretos del repo (FIRMA_JKS, FIRMA_STORE_PASS, FIRMA_KEY_PASS):
 # así cada APK nueva se instala ENCIMA de la anterior. Sin los secretos, no se publica nada.
 on:
@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - 'app/**'
+      - 'app.properties'
       - 'build.gradle'
       - 'settings.gradle'
       - 'gradle/**'
@@ -22,6 +23,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Leer app.properties
+        run: grep -E '^[a-z]+=' app.properties >> "$GITHUB_ENV"
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -44,12 +48,12 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon assembleRelease -PvCode=$(( $(date +%s) / 60 ))
-          cp app/build/outputs/apk/release/app-release.apk CasaVerde.apk
+          cp app/build/outputs/apk/release/app-release.apk "$apk"
 
       - name: Verificar la firma
         run: |
           SIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          "$SIGNER" verify --print-certs CasaVerde.apk | tee firma.txt
+          "$SIGNER" verify --print-certs "$apk" | tee firma.txt
           HUELLA=$(grep -i "SHA-256 digest" firma.txt | head -1 | awk '{print $NF}')
           echo "Huella de la APK (SHA-256): $HUELLA"
           # Si el repo fija la huella esperada en la variable HUELLA_ESPERADA (Settings → Variables), tiene que coincidir.
@@ -62,5 +66,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view ultimo >/dev/null 2>&1 || gh release create ultimo --title "APK de Casa Verde" --notes "La última APK de Casa Verde. Se instala tocándola desde el teléfono." --prerelease
-          gh release upload ultimo CasaVerde.apk --clobber
+          gh release view ultimo >/dev/null 2>&1 || gh release create ultimo --title "APK de $nombre" --notes "La última APK de $nombre. Se instala tocándola desde el teléfono." --prerelease
+          gh release upload ultimo "$apk" --clobber

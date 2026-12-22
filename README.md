@@ -1,4 +1,4 @@
-# Casa Verde (APK)
+# Casa Verde (APK) — y plantilla para las demás apps del ecosistema
 
 La app de Android de Casa Verde: un WebView que abre el panel publicado (`https://casaverdecanas.com.br/interno/`) y le suma avisos en el teléfono.
 
@@ -16,3 +16,18 @@ Una vez compilada la primera, se copia la huella SHA-256 que imprime el paso «V
 ## Instalar
 
 Bajar `CasaVerde.apk` del release `ultimo` y tocarla (hay que permitir «instalar apps desconocidas» a quien la abre). La primera vez pide permiso para mostrar avisos.
+
+## Hacer la misma app para otro sitio (BandoMaps, etc.)
+
+Todo lo propio de una app está en **`app.properties`**; el resto es igual. En 8 pasos (el procedimiento completo, con los porqués, está en `protocolos/PROTOCOLO-APK.md` de `datos-taller`):
+
+1. Crear el repo nuevo en GitHub (`<nombre>-apk`) y copiarle este contenido (sin `.git`): `git clone --depth 1 https://github.com/maurogasta-crypto/casaverde-apk <nombre>-apk && rm -rf <nombre>-apk/.git`.
+2. Editar `app.properties`: nombre, paquete (`com.maurogasta.<nombre>`, no se cambia nunca después), sitio, página de inicio, alias de la llave y nombre del archivo.
+3. Íconos: `python3 herramientas/iconos.py <icono-512.png>`.
+4. En Termux (una sola vez `pkg install -y openjdk-17 gh` y `gh auth login`): `bash herramientas/crear-llave.sh maurogasta-crypto/<nombre>-apk <alias>`. Crea la llave y carga los tres secretos con una sola contraseña.
+5. Subir al repo (`git push`): GitHub compila, firma y publica en el release `ultimo`.
+6. Copiar la huella SHA-256 que imprime el paso «Verificar la firma» a la variable `HUELLA_ESPERADA` del repo (Settings → Secrets and variables → Actions → Variables).
+7. Anotar las tres claves en la ficha de claves del panel (nombre, ruta, bóveda) y guardar los valores en la bóveda desde el panel; guardar la copia del `.jks` **fuera del teléfono**.
+8. Instalar la APK del release en cada teléfono.
+
+El sitio tiene que permitir ser abierto en un WebView (sin `X-Frame-Options` que importe: se abre como página completa) y, para avisos, llamar a `CasaNativa.agendar(json)` / `CasaNativa.avisar(...)` sólo si `window.CasaNativa` existe.
