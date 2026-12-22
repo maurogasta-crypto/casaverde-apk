@@ -52,6 +52,7 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setMediaPlaybackRequiresUserGesture(true);
         web.addJavascriptInterface(new Puente(), "CasaNativa");
+        Actualizador.buscar(this, false);
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
@@ -114,6 +115,10 @@ public class MainActivity extends Activity {
     private class Puente {
         /** La app existe y sabe de avisos (la página lo pregunta antes de usar el resto). */
         @JavascriptInterface public String version() { return "1.0"; }
+        /** Número de compilación instalado (sube con cada APK nueva). */
+        @JavascriptInterface public int compilacion() { return BuildConfig.VERSION_CODE; }
+        /** Botón «Buscar actualización» del panel: avisa si hay APK nueva o dice que ya está al día. */
+        @JavascriptInterface public void buscarActualizacion() { Actualizador.buscar(MainActivity.this, true); }
 
         /** Reemplaza la agenda de avisos fijos de esta persona (JSON). Devuelve cuántos quedaron, o -1 si vino mal. */
         @JavascriptInterface public int agendar(String json) { return Avisos.guardar(MainActivity.this, json == null ? "[]" : json); }

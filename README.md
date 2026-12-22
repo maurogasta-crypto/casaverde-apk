@@ -31,3 +31,7 @@ Todo lo propio de una app está en **`app.properties`**; el resto es igual. En 8
 8. Instalar la APK del release en cada teléfono.
 
 El sitio tiene que permitir ser abierto en un WebView (sin `X-Frame-Options` que importe: se abre como página completa) y, para avisos, llamar a `CasaNativa.agendar(json)` / `CasaNativa.avisar(...)` sólo si `window.CasaNativa` existe.
+
+## Actualizaciones de la app
+
+Cada compilación publica `version.json` junto a la APK. Al abrir (como mucho cada 6 h) la app lo compara con su número de compilación y, si hay una más nueva, ofrece «Actualizar» (baja la APK y Android la instala encima: misma firma). El panel puede ofrecer un botón con `CasaNativa.buscarActualizacion()`. Android no permite instalar en silencio una APK de afuera: la persona siempre toca «Instalar». Para que funcione, el repo (`repo=` en `app.properties`) tiene que ser público. La compilación instalada es `CasaNativa.compilacion()`.
