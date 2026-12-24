@@ -7,6 +7,8 @@ La app de Android de Casa Verde: un WebView que abre el panel publicado (`https:
 - **Sin pantalla de bloqueo**: a diferencia de Casa de Puntos, no se muestra sobre el bloqueo (hay datos de clientes y plata).
 - **Los enlaces de afuera** (WhatsApp, teléfono, mapas) se abren con la app del teléfono.
 
+- **Entrar una sola vez** (`Entrada.java`, 24-dic-2026): si Timón está en el teléfono, al abrir se le pide la sesión de esta app (se comprueban las dos firmas; la contraseña no viaja) y, si falta algo —confirmar el mail, que aprueben el pedido—, se muestra el aviso. Sin Timón, abre como siempre. `PROTOCOLO-APK.md` de `datos-taller`.
+
 ## Compilación y firma
 
 `.github/workflows/apk.yml` compila y firma con la llave de Casa Verde, guardada **sólo** en los secretos del repo: `FIRMA_JKS` (el `.jks` en base64), `FIRMA_STORE_PASS`, `FIRMA_KEY_PASS`; alias `casaverde`. La llave **no está en el código**. Cada APK sale al release `ultimo`.
